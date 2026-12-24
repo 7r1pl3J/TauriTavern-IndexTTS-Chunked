@@ -1,4 +1,4 @@
-import { getRequestHeaders } from '../../../script.js';
+import { getRequestHeaders } from '../../../../script.js';
 import { extension_settings } from '../../../extensions.js';
 import { getPreviewString, registerTtsProvider, saveTtsProviderSettings } from '../../tts/index.js';
 

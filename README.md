@@ -51,7 +51,7 @@ The same repository can be installed from the SillyTavern **Extensions → Insta
 
 - **Provider is not in the TTS dropdown**
   1. Open the Extensions panel and confirm **IndexTTS2.5 (chunked)** is installed and the enable switch is on.
-  2. Update the extension from GitHub. Commit `b7d0e2b` fixed an import path (`extensions.js` is three levels up from a third-party extension, not two), which could prevent the provider from registering.
+  2. Update the extension from GitHub (latest version `1.0.2`). Earlier versions had relative import paths that were one directory too shallow for a third-party extension: `script.js` must be four levels up and `extensions.js` three levels up. Those 404s prevented the extension module from loading, which in turn left the provider unregistered.
   3. Fully restart TauriTavern after installing or enabling the extension. The TTS provider list may not refresh in an already-open panel.
   4. The new provider is appended at the bottom of the TTS provider dropdown; scroll the dropdown.
   5. Open TauriTavern's **Frontend Logs** (developer logs) and search for `IndexTTS2.5`. The extension logs:
