@@ -47,6 +47,21 @@ The same repository can be installed from the SillyTavern **Extensions → Insta
 - Voice maps are stored per provider. On first use, this extension copies `voiceMap`, `model`, `speed`, `available_voices`, and `provider_endpoint` from the existing `OpenAI Compatible` provider, so you do not need to re-map characters.
 - If you used a different provider name, configure the new provider once manually.
 
+## Troubleshooting
+
+- **Provider is not in the TTS dropdown**
+  1. Open the Extensions panel and confirm **IndexTTS2.5 (chunked)** is installed and the enable switch is on.
+  2. Update the extension from GitHub. Commit `b7d0e2b` fixed an import path (`extensions.js` is three levels up from a third-party extension, not two), which could prevent the provider from registering.
+  3. Fully restart TauriTavern after installing or enabling the extension. The TTS provider list may not refresh in an already-open panel.
+  4. The new provider is appended at the bottom of the TTS provider dropdown; scroll the dropdown.
+  5. Open TauriTavern's **Frontend Logs** (developer logs) and search for `IndexTTS2.5`. The extension logs:
+     - `[IndexTTS2.5 (chunked)] extension module loaded`
+     - `[IndexTTS2.5 (chunked)] provider registered`
+     If the first line is missing, the extension module failed to load (for example a 404 or import error); send that log line.
+- **Provider appears but TTS fails**
+  - Check the Provider Endpoint. It must be reachable from the machine running TauriTavern; `127.0.0.1:8008` only works when the API is on the same machine.
+  - Make sure TauriTavern's TTS extension itself is enabled.
+
 ## Notes
 
 - This is a client-side extension only. The API and model settings stay unchanged.
