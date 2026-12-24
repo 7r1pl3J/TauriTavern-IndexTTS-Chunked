@@ -39,6 +39,14 @@ The same repository can be installed from the SillyTavern **Extensions → Insta
 - **Speed**: 0.25–4.0. The API uses IndexTTS2.5 native `duration_scale`.
 - **Chunk size (characters)**: default 80. Smaller chunks start sooner but break prosody more; larger chunks sound more continuous but wait longer.
 
+## Existing TTS settings
+
+- Installing the extension does **not** modify or delete the existing TTS settings. It only adds a new provider to the provider list.
+- Global TTS settings (enabled, auto generation, narrate by paragraphs, playback rate, multi-voice, regex, etc.) are shared and stay as they are.
+- The old provider's settings (for example `OpenAI Compatible`) are stored separately and are kept; switching back restores them.
+- Voice maps are stored per provider. On first use, this extension copies `voiceMap`, `model`, `speed`, `available_voices`, and `provider_endpoint` from the existing `OpenAI Compatible` provider, so you do not need to re-map characters.
+- If you used a different provider name, configure the new provider once manually.
+
 ## Notes
 
 - This is a client-side extension only. The API and model settings stay unchanged.

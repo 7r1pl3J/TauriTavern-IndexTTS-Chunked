@@ -1,4 +1,5 @@
 import { getRequestHeaders } from '../../../script.js';
+import { extension_settings } from '../../extensions.js';
 import { getPreviewString, registerTtsProvider, saveTtsProviderSettings } from '../../tts/index.js';
 
 export { IndexTtsChunkedProvider };
@@ -54,7 +55,8 @@ class IndexTtsChunkedProvider {
     dispose() {}
 
     async loadSettings(settings) {
-        if (!settings || Object.keys(settings).length === 0) {
+        const incoming = settings && typeof settings === 'object' ? settings : {};
+        if (Object.keys(incoming).length === 0) {
             console.info('Using default IndexTTS chunked TTS provider settings');
         }
 
@@ -64,9 +66,34 @@ class IndexTtsChunkedProvider {
             available_voices: [...this.defaultSettings.available_voices],
         };
 
-        for (const key in settings) {
+        // Voice maps are stored per provider. On first use, inherit the
+        // existing OpenAI Compatible configuration so switching providers
+        // does not lose the endpoint, speed, voices, or character voice map.
+        const migrated = {};
+        if (Object.keys(incoming).length === 0) {
+            const legacy = extension_settings?.tts?.['OpenAI Compatible'];
+            if (legacy && typeof legacy === 'object') {
+                for (const key of ['voiceMap', 'model', 'speed', 'available_voices', 'provider_endpoint']) {
+                    if (legacy[key] !== undefined) {
+                        if (key === 'voiceMap' && (legacy[key] === null || typeof legacy[key] !== 'object')) {
+                            continue;
+                        }
+                        migrated[key] = legacy[key];
+                    }
+                }
+            }
+        }
+
+        for (const key in migrated) {
+            if (key === 'available_voices' && !Array.isArray(migrated[key])) {
+                continue;
+            }
+            this.settings[key] = migrated[key];
+        }
+
+        for (const key in incoming) {
             if (key in this.settings) {
-                this.settings[key] = settings[key];
+                this.settings[key] = incoming[key];
             } else {
                 console.warn(`Ignoring unknown IndexTTS chunked TTS setting: ${key}`);
             }
@@ -87,6 +114,10 @@ class IndexTtsChunkedProvider {
 
         $('#indextts_chunked_chunk_chars').val(this.settings.chunk_chars);
         $('#indextts_chunked_chunk_chars').on('input', () => this.onSettingsChange());
+
+        if (Object.keys(migrated).length > 0) {
+            saveTtsProviderSettings();
+        }
 
         await this.checkReady();
         console.debug('IndexTTS chunked TTS settings loaded');
