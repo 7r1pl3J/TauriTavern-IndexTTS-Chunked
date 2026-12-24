@@ -1,0 +1,10 @@
+{
+  "display_name": "IndexTTS2.5 (chunked)",
+  "loading_order": 100,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "author": "7r1pl3J",
+  "version": "1.0.0",
+  "homePage": "https://github.com/7r1pl3J/TauriTavern-IndexTTS-Chunked"
+}
