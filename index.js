@@ -1,8 +1,10 @@
 import { getRequestHeaders } from '../../../script.js';
-import { extension_settings } from '../../extensions.js';
+import { extension_settings } from '../../../extensions.js';
 import { getPreviewString, registerTtsProvider, saveTtsProviderSettings } from '../../tts/index.js';
 
 export { IndexTtsChunkedProvider };
+
+console.info('[IndexTTS2.5 (chunked)] extension module loaded');
 
 class IndexTtsChunkedProvider {
     settings;
@@ -269,3 +271,4 @@ class IndexTtsChunkedProvider {
 }
 
 registerTtsProvider('IndexTTS2.5 (chunked)', IndexTtsChunkedProvider);
+console.info('[IndexTTS2.5 (chunked)] provider registered');
