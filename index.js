@@ -6,6 +6,13 @@ export { IndexTtsChunkedProvider };
 
 console.info('[IndexTTS2.5 (chunked)] extension module loaded');
 
+// Voices added in 1.0.3. Existing installs get them appended once.
+const VOICE_BATCH_V2 = [
+    'bass_s0067', 'bass_s0036', 'dark_s0068', 'dark_s0084', 'bass_s0008', 'dark_s0092',
+    'bass_graham', 'bass_danielan', 'bass_00', 'bass_aaaming', 'bass_shiroro',
+    'dark_gaofa', 'velvet_basilisker', 'cold_wilson', 'bright_apple', 'smoky_ken',
+];
+
 class IndexTtsChunkedProvider {
     settings;
     voices = [];
@@ -28,9 +35,13 @@ class IndexTtsChunkedProvider {
             'velvet_bro', 'voice_01', 'voice_02', 'voice_03', 'voice_04', 'voice_05',
             'voice_06', 'voice_07', 'voice_08', 'voice_09', 'voice_11', 'voice_12',
             'warm_guy', 'wild_bro', 'young_boy',
+            'bass_s0067', 'bass_s0036', 'dark_s0068', 'dark_s0084', 'bass_s0008', 'dark_s0092',
+            'bass_graham', 'bass_danielan', 'bass_00', 'bass_aaaming', 'bass_shiroro',
+            'dark_gaofa', 'velvet_basilisker', 'cold_wilson', 'bright_apple', 'smoky_ken',
         ],
         provider_endpoint: 'http://127.0.0.1:8008/v1/audio/speech',
         chunk_chars: 80,
+        voices_version: 2,
     };
 
     get settingsHtml() {
@@ -58,6 +69,7 @@ class IndexTtsChunkedProvider {
 
     async loadSettings(settings) {
         const incoming = settings && typeof settings === 'object' ? settings : {};
+        const incomingVoicesVersion = Number(incoming.voices_version || 1);
         if (Object.keys(incoming).length === 0) {
             console.info('Using default IndexTTS chunked TTS provider settings');
         }
@@ -99,6 +111,20 @@ class IndexTtsChunkedProvider {
             } else {
                 console.warn(`Ignoring unknown IndexTTS chunked TTS setting: ${key}`);
             }
+        }
+
+        if ((Object.keys(incoming).length > 0 || Object.keys(migrated).length > 0) && incomingVoicesVersion < 2) {
+            const voices = Array.isArray(this.settings.available_voices)
+                ? [...this.settings.available_voices]
+                : [...this.defaultSettings.available_voices];
+            for (const voice of VOICE_BATCH_V2) {
+                if (!voices.includes(voice)) {
+                    voices.push(voice);
+                }
+            }
+            this.settings.available_voices = voices;
+            this.settings.voices_version = 2;
+            saveTtsProviderSettings();
         }
 
         $('#indextts_chunked_endpoint').val(this.settings.provider_endpoint);
