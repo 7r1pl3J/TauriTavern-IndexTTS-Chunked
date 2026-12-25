@@ -25,7 +25,12 @@ This is a real TauriTavern / SillyTavern extension: it registers a new provider,
 6. Click **Reload** / **Available Voices** and make sure the voice names are the same as `/v1/voices`.
 7. Pick a voice in Voice Map and start a chat.
 
-The extension defaults to the current 59 voices and `chunk_chars = 80`.
+The extension defaults to the current 75 voices and `chunk_chars = 80`.
+Version 1.0.3 adds 16 male voices (`bass_s0067`, `bass_s0036`, `dark_s0068`,
+`dark_s0084`, `bass_s0008`, `dark_s0092`, `bass_graham`, `bass_danielan`,
+`bass_00`, `bass_aaaming`, `bass_shiroro`, `dark_gaofa`, `velvet_basilisker`,
+`cold_wilson`, `bright_apple`, `smoky_ken`) and appends them once to existing
+installs.
 
 ## Install in SillyTavern
 
@@ -51,7 +56,7 @@ The same repository can be installed from the SillyTavern **Extensions → Insta
 
 - **Provider is not in the TTS dropdown**
   1. Open the Extensions panel and confirm **IndexTTS2.5 (chunked)** is installed and the enable switch is on.
-  2. Update the extension from GitHub (latest version `1.0.2`). Earlier versions had relative import paths that were one directory too shallow for a third-party extension: `script.js` must be four levels up and `extensions.js` three levels up. Those 404s prevented the extension module from loading, which in turn left the provider unregistered.
+  2. Update the extension from GitHub (latest version `1.0.3`). Earlier versions had relative import paths that were one directory too shallow for a third-party extension: `script.js` must be four levels up and `extensions.js` three levels up. Those 404s prevented the extension module from loading, which in turn left the provider unregistered.
   3. Fully restart TauriTavern after installing or enabling the extension. The TTS provider list may not refresh in an already-open panel.
   4. The new provider is appended at the bottom of the TTS provider dropdown; scroll the dropdown.
   5. Open TauriTavern's **Frontend Logs** (developer logs) and search for `IndexTTS2.5`. The extension logs:
