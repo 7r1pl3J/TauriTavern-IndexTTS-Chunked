@@ -31,6 +31,8 @@ Version 1.0.3 adds 16 male voices (`bass_s0067`, `bass_s0036`, `dark_s0068`,
 `bass_00`, `bass_aaaming`, `bass_shiroro`, `dark_gaofa`, `velvet_basilisker`,
 `cold_wilson`, `bright_apple`, `smoky_ken`) and appends them once to existing
 installs.
+Version 1.0.4 adds automatic emotion conditioning: the provider reads recent
+chat context and sends it as `emotion_text` to the local API.
 
 ## Install in SillyTavern
 
@@ -43,6 +45,22 @@ The same repository can be installed from the SillyTavern **Extensions → Insta
 - **Available Voices**: comma-separated names from `/v1/voices`.
 - **Speed**: 0.25–4.0. The API uses IndexTTS2.5 native `duration_scale`.
 - **Chunk size (characters)**: default 80. Smaller chunks start sooner but break prosody more; larger chunks sound more continuous but wait longer.
+- **Automatic emotion (emotion_text)**: on by default. Before synthesis the
+  provider reads the last **4** chat messages (configurable) plus the current
+  message, trims to **800** characters (configurable), and sends that text as
+  `emotion_text` with `emotion_alpha = 0.8` (configurable). The model uses its
+  text emotion classifier to derive the emotion vector. This adds a small
+  Qwen-3-0.6B classification pass on cache misses; the main GPT/S2Mel work is
+  unchanged.
+- **Per-sentence emotion**: off by default. When on, every TTS chunk gets its
+  own `emotion_text` (previous messages + earlier chunks + current chunk),
+  which is more responsive but slower. With it off, all chunks of one message
+  share the same `emotion_text`, so later chunks hit the emotion-text cache.
+- The provider tries to call the provider endpoint directly so `emotion_text`
+  reaches the proxy. TauriTavern's `/api/openai/custom/generate-voice` route
+  only forwards `model/input/voice/response_format/speed`, so the provider
+  falls back to packing the emotion data into the `model` field. The local
+  `audio_cpp_proxy.py` supports both forms.
 
 ## Existing TTS settings
 
@@ -56,7 +74,7 @@ The same repository can be installed from the SillyTavern **Extensions → Insta
 
 - **Provider is not in the TTS dropdown**
   1. Open the Extensions panel and confirm **IndexTTS2.5 (chunked)** is installed and the enable switch is on.
-  2. Update the extension from GitHub (latest version `1.0.3`). Earlier versions had relative import paths that were one directory too shallow for a third-party extension: `script.js` must be four levels up and `extensions.js` three levels up. Those 404s prevented the extension module from loading, which in turn left the provider unregistered.
+  2. Update the extension from GitHub (latest version `1.0.4`). Earlier versions had relative import paths that were one directory too shallow for a third-party extension: `script.js` must be four levels up and `extensions.js` three levels up. Those 404s prevented the extension module from loading, which in turn left the provider unregistered.
   3. Fully restart TauriTavern after installing or enabling the extension. The TTS provider list may not refresh in an already-open panel.
   4. The new provider is appended at the bottom of the TTS provider dropdown; scroll the dropdown.
   5. Open TauriTavern's **Frontend Logs** (developer logs) and search for `IndexTTS2.5`. The extension logs:
